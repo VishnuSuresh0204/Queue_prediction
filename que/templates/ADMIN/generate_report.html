@@ -1,0 +1,55 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Generate Report — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Generate Report</h1>
+    <p class="page-subtitle">Compile hospital queue metrics for a date range.</p>
+  </div>
+  <a href="/view_reports" class="btn-neon-outline">All Reports</a>
+</div>
+
+<div class="cyber-card" style="max-width: 620px;">
+  <form method="post" action="/generate_report">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label">Report Type *</label>
+      <select name="report_type" class="cyber-select" required>
+        <option value="daily">Daily Report</option>
+        <option value="weekly">Weekly Report</option>
+        <option value="monthly">Monthly Report</option>
+        <option value="department">Department Report</option>
+        <option value="counter">Counter Report</option>
+        <option value="patient">Patient Report</option>
+        <option value="queue">Queue Report</option>
+        <option value="prediction">Prediction Report</option>
+        <option value="crowd">Crowd Report</option>
+      </select>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Start Date *</label>
+        <input type="date" name="start_date" class="cyber-input" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">End Date *</label>
+        <input type="date" name="end_date" class="cyber-input" required>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Department (Optional)</label>
+      <select name="department" class="cyber-select">
+        <option value="">All Departments</option>
+        {% for d in departments %}
+        <option value="{{ d.id }}">{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <button type="submit" class="btn-neon" style="width:100%;">Generate Report</button>
+  </form>
+</div>
+{% endblock %}
