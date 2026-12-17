@@ -1,0 +1,49 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Services — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Medical Services</h1>
+    <p class="page-subtitle">Configure services and estimated consultation durations.</p>
+  </div>
+  <a href="/add_service" class="btn-neon">+ Add Service</a>
+</div>
+
+<div class="cyber-card">
+  <div class="table-wrap">
+    <table class="cyber-table">
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Department</th>
+          <th>Est. Duration</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in services %}
+        <tr>
+          <td><strong>{{ s.name }}</strong></td>
+          <td>{{ s.department.name }}</td>
+          <td>{{ s.estimated_duration }} min</td>
+          <td><span class="status-badge badge-{{ s.status }}">{{ s.status }}</span></td>
+          <td>
+            <div class="actions-row">
+              <a href="/update_service/{{ s.id }}" class="btn-amber">Edit</a>
+              <form method="post" action="/delete_service/{{ s.id }}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-danger-neon" onclick="return confirm('Delete {{ s.name }}?')">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No services found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
