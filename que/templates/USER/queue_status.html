@@ -5,7 +5,7 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">Live OPD Queue Status</h1>
-    <p class="page-subtitle">{{ token.department.name }} &bull; {{ token.service.name }}</p>
+    <p class="page-subtitle">{{ token.department.name }} &bull; {{ token.service.name }} &bull; <span style="color:var(--cyan);">Auto-refreshing every 5s</span></p>
   </div>
   <a href="/token_details/{{ token.id }}" class="btn-neon-outline">Back to Token Pass</a>
 </div>
@@ -17,27 +17,48 @@
   </div>
   <div class="stat-card">
     <div class="stat-label">Now Serving</div>
-    <div class="stat-value">{% if current_serving %}{{ current_serving.token_number }}{% else %}—{% endif %}</div>
+    <div id="live-now-serving" class="stat-value">{% if current_serving %}{{ current_serving.token_number }}{% else %}—{% endif %}</div>
   </div>
   <div class="stat-card">
     <div class="stat-label">Patients Ahead</div>
-    <div class="stat-value">{{ patients_ahead }}</div>
+    <div id="live-patients-ahead" class="stat-value">{{ patients_ahead }}</div>
   </div>
   <div class="stat-card">
     <div class="stat-label">Waiting in Dept</div>
-    <div class="stat-value">{{ waiting_count }}</div>
+    <div id="live-waiting-count" class="stat-value">{{ waiting_count }}</div>
   </div>
   <div class="stat-card">
     <div class="stat-label">Est. Wait Time</div>
-    <div class="stat-value">{{ predicted_waiting_time|default:"0" }}m</div>
+    <div id="live-predicted-wait" class="stat-value">{{ predicted_waiting_time|default:"0" }}m</div>
   </div>
 </div>
 
 <div class="cyber-card">
   <h2 class="cyber-card-title">Consultation Readiness</h2>
   <p style="color:var(--text-muted); margin:0;">
-    Token Status: <span class="status-badge badge-{{ token.status }}">{{ token.status }}</span>
-    &nbsp;&bull;&nbsp; Assigned Consultation Counter: <strong style="color:#fff;">{{ token.counter.counter_name|default:"Pending" }}</strong>
+    Token Status: <span id="live-token-status" class="status-badge badge-{{ token.status }}">{{ token.status }}</span>
+    &nbsp;&bull;&nbsp; Assigned Consultation Counter: <strong id="live-counter-name" style="color:#fff;">{{ token.counter.counter_name|default:"Pending" }}</strong>
   </p>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+setInterval(function() {
+  fetch('/api/user_queue_status/{{ token.id }}')
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d) return;
+      document.getElementById('live-now-serving').textContent = d.current_serving || '—';
+      document.getElementById('live-patients-ahead').textContent = d.patients_ahead;
+      document.getElementById('live-waiting-count').textContent = d.waiting_count;
+      document.getElementById('live-predicted-wait').textContent = d.predicted_waiting_time + 'm';
+      document.getElementById('live-counter-name').textContent = d.counter_name;
+      const badge = document.getElementById('live-token-status');
+      badge.textContent = d.status;
+      badge.className = 'status-badge badge-' + d.status;
+    })
+    .catch(() => {});
+}, 5000);
+</script>
 {% endblock %}
