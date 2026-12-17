@@ -1,0 +1,36 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Add Counter — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Add Counter</h1>
+    <p class="page-subtitle">Register a new service counter for a department.</p>
+  </div>
+  <a href="/view_counters" class="btn-neon-outline">Back to Counters</a>
+</div>
+
+<div class="cyber-card" style="max-width: 600px;">
+  <form method="post" action="/add_counter">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label">Department *</label>
+      <select name="department" class="cyber-select" required>
+        <option value="">-- Select Department --</option>
+        {% for d in departments %}
+        <option value="{{ d.id }}">{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Counter Number *</label>
+      <input type="text" name="counter_number" class="cyber-input" placeholder="e.g., C-01" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Counter Name *</label>
+      <input type="text" name="counter_name" class="cyber-input" placeholder="e.g., Consultation Room 1" required>
+    </div>
+    <button type="submit" class="btn-neon">Create Counter</button>
+  </form>
+</div>
+{% endblock %}
