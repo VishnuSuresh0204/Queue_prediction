@@ -5,10 +5,10 @@ from django.contrib.auth import authenticate, login as auth_login, logout as aut
 from django.db import transaction
 from django.db.models import Count, Avg, Q
 from django.utils import timezone
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.core.exceptions import ValidationError
 
-from datetime import timedelta, datetime
+from datetime import timedelta, datetime, date
 from django.db.models.functions import TruncDate, TruncWeek, TruncMonth
 
 import csv
