@@ -27,7 +27,7 @@
           <li class="nav-link-item"><a href="/generate_token" class="nav-link">Book OPD Token</a></li>
           <li class="nav-link-item"><a href="/user_view_tokens" class="nav-link">My Tokens</a></li>
           <li class="nav-link-item"><a href="/user_booking_history" class="nav-link">Visit History</a></li>
-          <li class="nav-link-item"><a href="/user_notifications" class="nav-link">Hospital Alerts</a></li>
+          <li class="nav-link-item"><a href="/user_notifications" class="nav-link">Hospital Alerts <span id="nav-alert-badge" class="status-badge badge-serving" style="display:none; padding:0.1rem 0.45rem; font-size:0.7rem;">0</span></a></li>
           <li class="nav-link-item"><a href="/user_profile" class="nav-link">My Profile</a></li>
         </ul>
 
@@ -53,6 +53,64 @@
       MediQueue Patient Care Portal &bull; Live OPD Queue &amp; Consultation Tracking
     </footer>
   </div>
+  <div id="live-toast-container" style="position:fixed; bottom:1.25rem; right:1.25rem; z-index:2000; display:flex; flex-direction:column; gap:0.6rem; max-width:360px;"></div>
+  <script>
+    (function() {
+      const badge = document.getElementById('nav-alert-badge');
+      const toastContainer = document.getElementById('live-toast-container');
+      let seenIds = new Set(JSON.parse(sessionStorage.getItem('mq_seen_alerts') || '[]'));
+
+      if ('Notification' in window && Notification.permission === 'default') {
+        document.addEventListener('click', function askOnce() {
+          Notification.requestPermission();
+          document.removeEventListener('click', askOnce);
+        }, { once: true });
+      }
+
+      function showToast(title, message) {
+        const el = document.createElement('div');
+        el.className = 'alert-box alert-info';
+        el.style.boxShadow = '0 10px 30px rgba(0,0,0,0.6)';
+        el.innerHTML = '<div><strong style="display:block; margin-bottom:0.2rem;">' + title + '</strong><span style="font-size:0.84rem;">' + message + '</span></div>';
+        toastContainer.appendChild(el);
+        setTimeout(() => el.remove(), 8000);
+      }
+
+      function pollAlerts() {
+        fetch('/api/user_notifications_poll')
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (!data) return;
+            if (badge) {
+              if (data.unread_count > 0) {
+                badge.textContent = data.unread_count;
+                badge.style.display = 'inline-flex';
+              } else {
+                badge.style.display = 'none';
+              }
+            }
+            let updated = false;
+            (data.notifications || []).forEach(n => {
+              if (!seenIds.has(n.id)) {
+                seenIds.add(n.id);
+                updated = true;
+                showToast(n.title, n.message);
+                if ('Notification' in window && Notification.permission === 'granted') {
+                  new Notification('MediQueue Hospital: ' + n.title, { body: n.message });
+                }
+              }
+            });
+            if (updated) {
+              sessionStorage.setItem('mq_seen_alerts', JSON.stringify(Array.from(seenIds).slice(-50)));
+            }
+          })
+          .catch(() => {});
+      }
+
+      pollAlerts();
+      setInterval(pollAlerts, 10000);
+    })();
+  </script>
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>
