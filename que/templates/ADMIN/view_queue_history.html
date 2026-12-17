@@ -1,0 +1,68 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Queue History — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Queue Audit Trail</h1>
+    <p class="page-subtitle">Chronological log of token generations, calls, completions, and reassignments.</p>
+  </div>
+</div>
+
+<div class="cyber-card" style="margin-bottom:1.25rem;">
+  <form method="get" action="/view_queue_history" class="actions-row" style="gap:0.85rem;">
+    <select name="department" class="cyber-select" style="max-width:250px;">
+      <option value="">All Departments</option>
+      {% for d in departments %}
+      <option value="{{ d.id }}">{{ d.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="action" class="cyber-select" style="max-width:220px;">
+      <option value="">All Actions</option>
+      <option value="generated">Generated</option>
+      <option value="called">Called</option>
+      <option value="completed">Completed</option>
+      <option value="cancelled">Cancelled</option>
+      <option value="skipped">Skipped</option>
+      <option value="reassigned">Reassigned</option>
+    </select>
+    <button type="submit" class="btn-neon">Filter</button>
+    <a href="/view_queue_history" class="btn-neon-outline">Reset</a>
+  </form>
+</div>
+
+<div class="cyber-card">
+  <div class="table-wrap">
+    <table class="cyber-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Token</th>
+          <th>Patient</th>
+          <th>Department</th>
+          <th>Action</th>
+          <th>Pos Change</th>
+          <th>Counter</th>
+          <th>Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in histories %}
+        <tr>
+          <td>{{ h.created_at }}</td>
+          <td><strong style="color:var(--cyan);">{{ h.token.token_number }}</strong></td>
+          <td>{{ h.token.user.name }}</td>
+          <td>{{ h.token.department.name }}</td>
+          <td><span class="status-badge badge-info">{{ h.action }}</span></td>
+          <td>{{ h.previous_position }} &rarr; {{ h.current_position }}</td>
+          <td>{{ h.counter.counter_name|default:"—" }}</td>
+          <td style="color:var(--text-muted);">{{ h.remarks }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center; color:var(--text-muted);">No queue history records.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
