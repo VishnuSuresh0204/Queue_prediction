@@ -1,0 +1,46 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Update Service — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Update Service</h1>
+    <p class="page-subtitle">Modify {{ service.name }}.</p>
+  </div>
+  <a href="/view_services" class="btn-neon-outline">Back to Services</a>
+</div>
+
+<div class="cyber-card" style="max-width: 600px;">
+  <form method="post" action="/update_service/{{ service.id }}">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label">Department *</label>
+      <select name="department" class="cyber-select" required>
+        {% for d in departments %}
+        <option value="{{ d.id }}" {% if d.id == service.department_id %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Service Name *</label>
+      <input type="text" name="name" value="{{ service.name }}" class="cyber-input" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Estimated Duration (minutes) *</label>
+      <input type="number" name="estimated_duration" min="1" value="{{ service.estimated_duration }}" class="cyber-input" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select name="status" class="cyber-select">
+        <option value="active" {% if service.status == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if service.status == 'inactive' %}selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea name="description" rows="3" class="cyber-textarea">{{ service.description }}</textarea>
+    </div>
+    <button type="submit" class="btn-neon">Save Changes</button>
+  </form>
+</div>
+{% endblock %}
