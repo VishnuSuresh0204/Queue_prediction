@@ -7,6 +7,8 @@ from django.db.models import Count, Avg, Q
 from django.utils import timezone
 from django.http import HttpResponse, JsonResponse
 from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
+from django.conf import settings
 
 from datetime import timedelta, datetime, date
 from django.db.models.functions import TruncDate, TruncWeek, TruncMonth
@@ -140,13 +142,24 @@ def create_notification(user, token, notification_type, title, message):
     if not user.notification_enabled:
         return None
 
-    return Notification.objects.create(
+    notification = Notification.objects.create(
         user=user,
         token=token,
         notification_type=notification_type,
         title=title,
         message=message
     )
+
+    if user.email:
+        send_mail(
+            subject=f"[MediQueue Hospital] {title}",
+            message=message,
+            from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@mediqueue.local'),
+            recipient_list=[user.email],
+            fail_silently=True,
+        )
+
+    return notification
 
 
 # ==========================================
@@ -2942,3 +2955,169 @@ def delete_report(request, report_id):
         messages.success(request, 'Report deleted successfully.')
 
     return redirect('/view_reports')
+
+
+# ==========================================
+# 54. AJAX POLLING APIS (LIVE QUEUE & ALERTS)
+# ==========================================
+
+def api_user_notifications_poll(request):
+
+    if not check_user(request):
+        return JsonResponse({'error': 'Unauthorized'}, status=401)
+
+    user = get_user_profile(request)
+
+    unread_qs = Notification.objects.filter(
+        user=user,
+        is_read=False
+    ).order_by('-sent_at')
+
+    items = [
+        {
+            'id': n.id,
+            'title': n.title,
+            'message': n.message,
+            'type': n.notification_type,
+            'sent_at': timezone.localtime(n.sent_at).strftime('%Y-%m-%d %H:%M:%S'),
+        }
+        for n in unread_qs[:10]
+    ]
+
+    return JsonResponse({
+        'unread_count': unread_qs.count(),
+        'notifications': items,
+    })
+
+
+def api_user_queue_status(request, token_id):
+
+    if not check_user(request):
+        return JsonResponse({'error': 'Unauthorized'}, status=401)
+
+    user = get_user_profile(request)
+
+    token = get_object_or_404(
+        Token.objects.select_related('department', 'service', 'counter'),
+        id=token_id,
+        user=user
+    )
+
+    current_serving = Token.objects.filter(
+        department=token.department,
+        booking_date=token.booking_date,
+        status='serving'
+    ).first()
+
+    waiting_count = Token.objects.filter(
+        department=token.department,
+        booking_date=token.booking_date,
+        status='waiting'
+    ).count()
+
+    return JsonResponse({
+        'token_number': token.token_number,
+        'status': token.status,
+        'queue_position': token.queue_position,
+        'patients_ahead': get_patients_ahead(token),
+        'waiting_count': waiting_count,
+        'predicted_waiting_time': token.predicted_waiting_time or 0,
+        'current_serving': current_serving.token_number if current_serving else None,
+        'counter_name': token.counter.counter_name if token.counter else 'Pending',
+    })
+
+
+def api_admin_department_queue(request, department_id):
+
+    if not check_admin(request):
+        return JsonResponse({'error': 'Unauthorized'}, status=401)
+
+    department = get_object_or_404(Department, id=department_id)
+    today = timezone.localdate()
+
+    waiting_tokens = Token.objects.filter(
+        department=department,
+        booking_date=today,
+        status='waiting'
+    ).select_related('user', 'service', 'counter').order_by('booking_time', 'id')
+
+    serving_tokens = Token.objects.filter(
+        department=department,
+        booking_date=today,
+        status='serving'
+    ).select_related('user', 'counter', 'service')
+
+    completed_count = Token.objects.filter(
+        department=department,
+        booking_date=today,
+        status='completed'
+    ).count()
+
+    return JsonResponse({
+        'waiting_count': waiting_tokens.count(),
+        'serving_count': serving_tokens.count(),
+        'completed_count': completed_count,
+        'serving_tokens': [
+            {
+                'id': t.id,
+                'token_number': t.token_number,
+                'patient_name': t.user.name,
+                'counter_name': t.counter.counter_name if t.counter else '—',
+            }
+            for t in serving_tokens
+        ],
+        'waiting_tokens': [
+            {
+                'id': t.id,
+                'queue_position': t.queue_position,
+                'token_number': t.token_number,
+                'patient_name': t.user.name,
+                'service_name': t.service.name,
+                'counter_id': t.counter_id,
+            }
+            for t in waiting_tokens
+        ],
+    })
+
+
+def api_admin_crowd_status(request):
+
+    if not check_admin(request):
+        return JsonResponse({'error': 'Unauthorized'}, status=401)
+
+    today = timezone.localdate()
+
+    departments = Department.objects.annotate(
+        waiting_count=Count(
+            'tokens',
+            filter=Q(tokens__booking_date=today, tokens__status='waiting')
+        ),
+        serving_count=Count(
+            'tokens',
+            filter=Q(tokens__booking_date=today, tokens__status='serving')
+        ),
+        active_counter_count=Count(
+            'counters',
+            filter=Q(counters__status='active')
+        )
+    )
+
+    data = []
+    for d in departments:
+        if d.waiting_count >= 50:
+            level = 'high'
+        elif d.waiting_count >= 20:
+            level = 'medium'
+        else:
+            level = 'low'
+        data.append({
+            'id': d.id,
+            'name': d.name,
+            'waiting_count': d.waiting_count,
+            'serving_count': d.serving_count,
+            'active_counter_count': d.active_counter_count,
+            'crowd_level': level,
+        })
+
+    return JsonResponse({'departments': data})
+
