@@ -1,0 +1,81 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}All Tokens — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Token Operations</h1>
+    <p class="page-subtitle">Filter, complete, skip, or reassign active tokens.</p>
+  </div>
+</div>
+
+<div class="cyber-card" style="margin-bottom:1.25rem;">
+  <form method="get" action="/view_tokens_admin" class="actions-row" style="gap:0.85rem;">
+    <select name="status" class="cyber-select" style="max-width:220px;">
+      <option value="">All Statuses</option>
+      <option value="waiting" {% if selected_status == 'waiting' %}selected{% endif %}>Waiting</option>
+      <option value="serving" {% if selected_status == 'serving' %}selected{% endif %}>Serving</option>
+      <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>Completed</option>
+      <option value="cancelled" {% if selected_status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+      <option value="skipped" {% if selected_status == 'skipped' %}selected{% endif %}>Skipped</option>
+    </select>
+    <select name="department" class="cyber-select" style="max-width:260px;">
+      <option value="">All Departments</option>
+      {% for d in departments %}
+      <option value="{{ d.id }}" {% if selected_department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-neon">Filter</button>
+    <a href="/view_tokens_admin" class="btn-neon-outline">Reset</a>
+  </form>
+</div>
+
+<div class="cyber-card">
+  <div class="table-wrap">
+    <table class="cyber-table">
+      <thead>
+        <tr>
+          <th>Token</th>
+          <th>Patient</th>
+          <th>Department</th>
+          <th>Service</th>
+          <th>Counter</th>
+          <th>Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tokens %}
+        <tr>
+          <td><strong style="color:var(--cyan);">{{ t.token_number }}</strong></td>
+          <td><a href="/patient_details/{{ t.user.id }}" style="color:#fff; text-decoration:none;">{{ t.user.name }}</a></td>
+          <td>{{ t.department.name }}</td>
+          <td>{{ t.service.name }}</td>
+          <td>{{ t.counter.counter_name|default:"—" }}</td>
+          <td>{{ t.booking_date }}</td>
+          <td><span class="status-badge badge-{{ t.status }}">{{ t.status }}</span></td>
+          <td>
+            <div class="actions-row">
+              <a href="/department_queue/{{ t.department_id }}" class="btn-neon-outline">Queue</a>
+              {% if t.status == 'serving' %}
+              <form method="post" action="/complete_token/{{ t.id }}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-emerald">Complete</button>
+              </form>
+              <form method="post" action="/skip_token/{{ t.id }}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-amber">Skip</button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center; color:var(--text-muted);">No tokens match the current filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
