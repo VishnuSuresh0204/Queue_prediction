@@ -1,0 +1,51 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Departments — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Departments</h1>
+    <p class="page-subtitle">Manage clinical departments and live queues.</p>
+  </div>
+  <a href="/add_department" class="btn-neon">+ Add Department</a>
+</div>
+
+<div class="cyber-card">
+  <div class="table-wrap">
+    <table class="cyber-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Total Tokens</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in departments %}
+        <tr>
+          <td><strong>{{ d.name }}</strong></td>
+          <td>{{ d.location|default:"—" }}</td>
+          <td><span class="status-badge badge-{{ d.status }}">{{ d.status }}</span></td>
+          <td>{{ d.total_tokens }}</td>
+          <td>
+            <div class="actions-row">
+              <a href="/department_queue/{{ d.id }}" class="btn-neon-outline">Queue</a>
+              <a href="/department_analytics/{{ d.id }}" class="btn-neon-outline">Analytics</a>
+              <a href="/update_department/{{ d.id }}" class="btn-amber">Edit</a>
+              <form method="post" action="/delete_department/{{ d.id }}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-danger-neon" onclick="return confirm('Delete {{ d.name }}?')">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No departments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
