@@ -1,0 +1,110 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}{{ department.name }} OPD Queue — MediQueue Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ department.name }} — OPD Queue Control</h1>
+    <p class="page-subtitle">Call next patient to consultation counters and manage active visits.</p>
+  </div>
+  <a href="/view_departments" class="btn-neon-outline">All Departments</a>
+</div>
+
+<div class="grid-stats">
+  <div class="stat-card"><div class="stat-label">Patients Waiting</div><div class="stat-value" style="color:var(--amber);">{{ waiting_count }}</div></div>
+  <div class="stat-card"><div class="stat-label">In Consultation</div><div class="stat-value" style="color:var(--cyan);">{{ serving_tokens|length }}</div></div>
+  <div class="stat-card"><div class="stat-label">Completed Today</div><div class="stat-value" style="color:var(--emerald);">{{ completed_count }}</div></div>
+</div>
+
+<div class="cyber-card" style="margin-bottom:1.25rem;">
+  <h2 class="cyber-card-title">Consultation Counter Dispatch</h2>
+  <div class="grid-3">
+    {% for c in counters %}
+    <div style="padding:1rem; border-radius:12px; background:rgba(15,23,42,0.6); border:1px solid rgba(0,229,195,0.2);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+        <strong>{{ c.counter_name }} ({{ c.counter_number }})</strong>
+        <span class="status-badge badge-{{ c.status }}">{{ c.status }}</span>
+      </div>
+      {% if c.status == 'active' %}
+      <form method="post" action="/call_next_token/{{ c.id }}">
+        {% csrf_token %}
+        <button type="submit" class="btn-neon" style="width:100%;">Call Next Patient</button>
+      </form>
+      {% else %}
+      <button type="button" class="btn-neon-outline" style="width:100%; opacity:0.5; cursor:not-allowed;" disabled>Counter {{ c.status|title }}</button>
+      {% endif %}
+    </div>
+    {% empty %}
+    <p style="color:var(--text-muted);">No consultation counters configured for this department.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="cyber-card">
+    <h2 class="cyber-card-title">Currently in Consultation</h2>
+    <div class="table-wrap">
+      <table class="cyber-table">
+        <thead><tr><th>Token</th><th>Patient</th><th>Counter</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for t in serving_tokens %}
+          <tr>
+            <td><strong style="color:var(--cyan);">{{ t.token_number }}</strong></td>
+            <td>{{ t.user.name }}</td>
+            <td>{{ t.counter.counter_name|default:"—" }}</td>
+            <td>
+              <div class="actions-row">
+                <form method="post" action="/complete_token/{{ t.id }}" class="inline-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-emerald">Complete Visit</button>
+                </form>
+                <form method="post" action="/skip_token/{{ t.id }}" class="inline-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn-amber">Skip</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" style="text-align:center; color:var(--text-muted);">No patients currently in consultation.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cyber-card">
+    <h2 class="cyber-card-title">Waiting Patient Queue</h2>
+    <div class="table-wrap">
+      <table class="cyber-table">
+        <thead><tr><th>Pos</th><th>Token</th><th>Patient</th><th>Service</th><th>Reassign Counter</th></tr></thead>
+        <tbody>
+          {% for t in waiting_tokens %}
+          <tr>
+            <td>#{{ t.queue_position }}</td>
+            <td><strong>{{ t.token_number }}</strong></td>
+            <td>{{ t.user.name }}</td>
+            <td>{{ t.service.name }}</td>
+            <td>
+              <form method="post" action="/reassign_token_counter/{{ t.id }}" class="actions-row">
+                {% csrf_token %}
+                <select name="counter" class="cyber-select" style="padding:0.35rem 0.5rem; font-size:0.8rem; min-width:130px;">
+                  {% for c in counters %}
+                    {% if c.status == 'active' %}
+                    <option value="{{ c.id }}" {% if t.counter_id == c.id %}selected{% endif %}>{{ c.counter_name }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn-neon-outline" style="padding:0.35rem 0.6rem; font-size:0.78rem;">Assign</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No patients waiting.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
