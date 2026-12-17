@@ -1,0 +1,56 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}{{ report.title }} — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ report.title }}</h1>
+    <p class="page-subtitle">{{ report.start_date }} to {{ report.end_date }}{% if report.department %} &bull; {{ report.department.name }}{% endif %}</p>
+  </div>
+  <div class="actions-row">
+    <a href="/download_report/{{ report.id }}" class="btn-neon">Download CSV</a>
+    <a href="/view_reports" class="btn-neon-outline">All Reports</a>
+  </div>
+</div>
+
+<div class="grid-stats">
+  <div class="stat-card"><div class="stat-label">Total Tokens</div><div class="stat-value">{{ report.total_tokens }}</div></div>
+  <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" style="color:var(--emerald);">{{ report.completed_tokens }}</div></div>
+  <div class="stat-card"><div class="stat-label">Cancelled</div><div class="stat-value" style="color:var(--rose);">{{ report.cancelled_tokens }}</div></div>
+  <div class="stat-card"><div class="stat-label">Avg Wait</div><div class="stat-value" style="color:var(--cyan);">{{ report.average_waiting_time }}m</div></div>
+</div>
+
+<div class="cyber-card">
+  <h2 class="cyber-card-title">Token Details</h2>
+  <div class="table-wrap">
+    <table class="cyber-table">
+      <thead>
+        <tr>
+          <th>Token</th>
+          <th>Patient</th>
+          <th>Department</th>
+          <th>Service</th>
+          <th>Counter</th>
+          <th>Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tokens %}
+        <tr>
+          <td><strong>{{ t.token_number }}</strong></td>
+          <td>{{ t.user.name }}</td>
+          <td>{{ t.department.name }}</td>
+          <td>{{ t.service.name }}</td>
+          <td>{{ t.counter.counter_name|default:"—" }}</td>
+          <td>{{ t.booking_date }}</td>
+          <td><span class="status-badge badge-{{ t.status }}">{{ t.status }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No tokens in this report range.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
