@@ -1,0 +1,54 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Crowd History — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Crowd History</h1>
+    <p class="page-subtitle">Historical snapshots of department waiting loads.</p>
+  </div>
+  <a href="/crowd_monitoring" class="btn-neon-outline">Live Monitor</a>
+</div>
+
+<div class="cyber-card" style="margin-bottom:1.25rem;">
+  <form method="get" action="/crowd_history" class="actions-row">
+    <select name="department" class="cyber-select" style="max-width:280px;">
+      <option value="">All Departments</option>
+      {% for d in departments %}
+      <option value="{{ d.id }}">{{ d.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-neon">Filter</button>
+    <a href="/crowd_history" class="btn-neon-outline">Reset</a>
+  </form>
+</div>
+
+<div class="cyber-card">
+  <div class="table-wrap">
+    <table class="cyber-table">
+      <thead>
+        <tr>
+          <th>Recorded At</th>
+          <th>Department</th>
+          <th>Waiting</th>
+          <th>Active Counters</th>
+          <th>Crowd Level</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in histories %}
+        <tr>
+          <td>{{ h.recorded_at }}</td>
+          <td>{{ h.department.name }}</td>
+          <td>{{ h.total_waiting }}</td>
+          <td>{{ h.active_counters }}</td>
+          <td><span class="status-badge badge-{{ h.crowd_level }}">{{ h.crowd_level }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No crowd history recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
