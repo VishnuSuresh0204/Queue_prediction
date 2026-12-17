@@ -1,0 +1,46 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Ward &amp; OPD Crowd Monitor — MediQueue Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Ward &amp; OPD Crowd Monitor</h1>
+    <p class="page-subtitle">Real-time hospital department congestion and active consultation room capacity.</p>
+  </div>
+  <a href="/crowd_history" class="btn-neon-outline">Crowd History Log</a>
+</div>
+
+<div class="grid-3">
+  {% for d in departments %}
+  <div class="cyber-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+      <h2 class="cyber-card-title" style="margin:0;">{{ d.name }}</h2>
+      {% if d.waiting_count >= 50 %}
+        <span class="status-badge badge-high">High Crowd</span>
+      {% elif d.waiting_count >= 20 %}
+        <span class="status-badge badge-medium">Moderate</span>
+      {% else %}
+        <span class="status-badge badge-low">Normal</span>
+      {% endif %}
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:0.5rem; text-align:center; margin-bottom:1rem;">
+      <div>
+        <div class="stat-label">Waiting</div>
+        <div style="font-family:var(--font-display); font-size:1.35rem; color:var(--amber);">{{ d.waiting_count }}</div>
+      </div>
+      <div>
+        <div class="stat-label">Serving</div>
+        <div style="font-family:var(--font-display); font-size:1.35rem; color:var(--cyan);">{{ d.serving_count }}</div>
+      </div>
+      <div>
+        <div class="stat-label">Counters</div>
+        <div style="font-family:var(--font-display); font-size:1.35rem; color:var(--emerald);">{{ d.active_counter_count }}</div>
+      </div>
+    </div>
+    <a href="/department_queue/{{ d.id }}" class="btn-neon-outline" style="width:100%;">Manage OPD Queue</a>
+  </div>
+  {% empty %}
+  <div class="cyber-card"><p style="color:var(--text-muted);">No departments found.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}
