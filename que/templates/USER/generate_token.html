@@ -1,0 +1,64 @@
+{% extends 'USER/base_user.html' %}
+{% block title %}Book OPD Token — MediQueue Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Book Hospital OPD Token</h1>
+    <p class="page-subtitle">Select your clinical department and medical service to join the live queue.</p>
+  </div>
+  <a href="/user_view_tokens" class="btn-neon-outline">View My Tokens</a>
+</div>
+
+<div class="cyber-card" style="max-width: 620px;">
+  <form method="post" action="/generate_token">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label" for="department">Clinical Department</label>
+      <select id="department" name="department" class="cyber-select" required>
+        <option value="">-- Select Department --</option>
+        {% for dept in departments %}
+        <option value="{{ dept.id }}">{{ dept.name }}{% if dept.location %} ({{ dept.location }}){% endif %}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="service">Consultation / Diagnostic Service</label>
+      <select id="service" name="service" class="cyber-select" required>
+        <option value="">-- Select Department First --</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn-neon" style="width:100%;">Generate OPD Token &amp; Predict Wait Time</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById('department').addEventListener('change', function() {
+  const deptId = this.value;
+  const serviceSelect = document.getElementById('service');
+  serviceSelect.innerHTML = '<option value="">Loading clinical services...</option>';
+  if (!deptId) {
+    serviceSelect.innerHTML = '<option value="">-- Select Department First --</option>';
+    return;
+  }
+  fetch('/get_department_services?department_id=' + encodeURIComponent(deptId))
+    .then(res => res.json())
+    .then(data => {
+      serviceSelect.innerHTML = '<option value="">-- Select Service --</option>';
+      data.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = s.name + ' (~' + s.estimated_duration + ' min)';
+        serviceSelect.appendChild(opt);
+      });
+    })
+    .catch(() => {
+      serviceSelect.innerHTML = '<option value="">Failed to load services</option>';
+    });
+});
+</script>
+{% endblock %}
