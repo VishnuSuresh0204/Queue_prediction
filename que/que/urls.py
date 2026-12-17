@@ -81,6 +81,12 @@ urlpatterns = [
     path('download_report/<int:report_id>', views.download_report, name='download_report'),
     path('view_reports', views.view_reports, name='view_reports'),
     path('delete_report/<int:report_id>', views.delete_report, name='delete_report'),
+
+    # AJAX Live Polling APIs
+    path('api/user_notifications_poll', views.api_user_notifications_poll, name='api_user_notifications_poll'),
+    path('api/user_queue_status/<int:token_id>', views.api_user_queue_status, name='api_user_queue_status'),
+    path('api/admin_department_queue/<int:department_id>', views.api_admin_department_queue, name='api_admin_department_queue'),
+    path('api/admin_crowd_status', views.api_admin_crowd_status, name='api_admin_crowd_status'),
 ]
 
 if settings.DEBUG:
