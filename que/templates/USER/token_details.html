@@ -1,0 +1,56 @@
+{% extends 'USER/base_user.html' %}
+{% block title %}OPD Token {{ token.token_number }} — MediQueue Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Digital OPD Token Pass</h1>
+    <p class="page-subtitle">Present this token at your assigned hospital consultation counter.</p>
+  </div>
+  <div class="actions-row">
+    <a href="/user_queue_status/{{ token.id }}" class="btn-neon">Live Queue Status</a>
+    <a href="/user_view_tokens" class="btn-neon-outline">All My Tokens</a>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="cyber-card" style="text-align:center;">
+    <div class="stat-label">OPD Token Number</div>
+    <div class="token-display" style="margin:0.6rem 0;">{{ token.token_number }}</div>
+    <span class="status-badge badge-{{ token.status }}">{{ token.status }}</span>
+    <div style="margin-top:1.25rem; display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; text-align:left;">
+      <div class="stat-card">
+        <div class="stat-label">Patients Ahead</div>
+        <div class="stat-value" style="font-size:1.5rem;">{{ patients_ahead }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Est. Wait Time</div>
+        <div class="stat-value" style="font-size:1.5rem;">{{ predicted_waiting_time|default:"0" }}m</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cyber-card">
+    <h2 class="cyber-card-title">Consultation Details</h2>
+    <table class="cyber-table">
+      <tbody>
+        <tr><th>Clinical Department</th><td>{{ token.department.name }}</td></tr>
+        <tr><th>Medical Service</th><td>{{ token.service.name }}</td></tr>
+        <tr><th>Consultation Counter</th><td>{{ token.counter.counter_name|default:"Pending Assignment" }}</td></tr>
+        <tr><th>Queue Position</th><td>#{{ token.queue_position }}</td></tr>
+        <tr><th>Visit Date</th><td>{{ token.booking_date }}</td></tr>
+        <tr><th>Booked Time</th><td>{{ token.booking_time }}</td></tr>
+        <tr><th>Now Serving in Dept</th><td>{% if current_serving %}<strong style="color:var(--cyan);">{{ current_serving.token_number }}</strong>{% else %}None{% endif %}</td></tr>
+      </tbody>
+    </table>
+
+    {% if token.status == 'waiting' %}
+    <form method="post" action="/cancel_token/{{ token.id }}" style="margin-top:1.25rem;">
+      {% csrf_token %}
+      <input type="hidden" name="reason" value="Cancelled by patient">
+      <button type="submit" class="btn-danger-neon" onclick="return confirm('Cancel this OPD token?')">Cancel Appointment Token</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
