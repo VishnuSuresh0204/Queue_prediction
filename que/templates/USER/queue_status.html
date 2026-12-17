@@ -1,0 +1,43 @@
+{% extends 'USER/base_user.html' %}
+{% block title %}Live OPD Queue — MediQueue Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Live OPD Queue Status</h1>
+    <p class="page-subtitle">{{ token.department.name }} &bull; {{ token.service.name }}</p>
+  </div>
+  <a href="/token_details/{{ token.id }}" class="btn-neon-outline">Back to Token Pass</a>
+</div>
+
+<div class="grid-stats">
+  <div class="stat-card">
+    <div class="stat-label">Your OPD Token</div>
+    <div class="stat-value" style="color:var(--cyan);">{{ token.token_number }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Now Serving</div>
+    <div class="stat-value">{% if current_serving %}{{ current_serving.token_number }}{% else %}—{% endif %}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Patients Ahead</div>
+    <div class="stat-value">{{ patients_ahead }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Waiting in Dept</div>
+    <div class="stat-value">{{ waiting_count }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Est. Wait Time</div>
+    <div class="stat-value">{{ predicted_waiting_time|default:"0" }}m</div>
+  </div>
+</div>
+
+<div class="cyber-card">
+  <h2 class="cyber-card-title">Consultation Readiness</h2>
+  <p style="color:var(--text-muted); margin:0;">
+    Token Status: <span class="status-badge badge-{{ token.status }}">{{ token.status }}</span>
+    &nbsp;&bull;&nbsp; Assigned Consultation Counter: <strong style="color:#fff;">{{ token.counter.counter_name|default:"Pending" }}</strong>
+  </p>
+</div>
+{% endblock %}
