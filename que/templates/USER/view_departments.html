@@ -1,0 +1,41 @@
+{% extends 'USER/base_user.html' %}
+{% block title %}Clinical Departments — MediQueue Hospital{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Clinical Departments &amp; Services</h1>
+    <p class="page-subtitle">Browse active hospital departments, wing locations, and consultation durations.</p>
+  </div>
+  <a href="/generate_token" class="btn-neon">+ Book OPD Token</a>
+</div>
+
+<div class="grid-3">
+  {% for dept in departments %}
+  <div class="cyber-card">
+    <div style="display:flex; justify-content:space-between; align-items:start; gap:0.5rem;">
+      <h2 class="cyber-card-title" style="margin-bottom:0.35rem;">{{ dept.name }}</h2>
+      <span class="status-badge badge-{{ dept.status }}">{{ dept.status }}</span>
+    </div>
+    <p style="font-size:0.82rem; color:var(--cyan); margin:0 0 0.6rem;">{{ dept.location|default:"Main Hospital Block" }}</p>
+    <p style="font-size:0.88rem; color:var(--text-muted); margin:0 0 1rem;">{{ dept.description|default:"Outpatient consultation and specialist clinical care." }}</p>
+
+    <div style="border-top:1px solid rgba(0,229,195,0.16); padding-top:0.8rem;">
+      <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:0.5rem;">Available Medical Services</div>
+      {% for svc in dept.services.all %}
+        {% if svc.status == 'active' %}
+        <div style="display:flex; justify-content:space-between; font-size:0.85rem; padding:0.3rem 0;">
+          <span>{{ svc.name }}</span>
+          <span style="color:var(--cyan);">~{{ svc.estimated_duration }} min</span>
+        </div>
+        {% endif %}
+      {% empty %}
+        <div style="font-size:0.83rem; color:var(--text-muted);">No services listed.</div>
+      {% endfor %}
+    </div>
+  </div>
+  {% empty %}
+  <div class="cyber-card"><p style="color:var(--text-muted);">No active clinical departments available.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}
