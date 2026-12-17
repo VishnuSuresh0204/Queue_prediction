@@ -1,0 +1,91 @@
+{% extends 'USER/base_user.html' %}
+{% load static %}
+{% block title %}Patient Home — MediQueue Hospital{% endblock %}
+
+{% block content %}
+<div class="cyber-card hero-split" style="margin-bottom: 1.5rem; padding: 1.5rem;">
+  <div>
+    <h1 class="page-title">Welcome, {{ user.name }}</h1>
+    <p class="page-subtitle" style="margin-bottom: 1rem;">Your hospital OPD tokens, consultation status, and active clinical departments.</p>
+    <div class="actions-row">
+      <a href="/user_notifications" class="btn-neon-outline">Hospital Alerts ({{ unread_notifications }})</a>
+      <a href="/generate_token" class="btn-neon">+ Book OPD Token</a>
+    </div>
+  </div>
+  <div>
+    <img src="{% static 'images/opd_consultation.png' %}" alt="Outpatient Care" style="width:100%; height:150px; object-fit:cover; border-radius:12px; border:1px solid rgba(0,229,195,0.28);">
+  </div>
+</div>
+
+<div class="grid-stats">
+  <div class="stat-card">
+    <div class="stat-label">Total Hospital Visits</div>
+    <div class="stat-value">{{ total_bookings }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Today's Tokens</div>
+    <div class="stat-value">{{ today_bookings }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Active OPD Queue</div>
+    <div class="stat-value" style="color:var(--cyan);">{{ active_tokens }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Completed Consultations</div>
+    <div class="stat-value" style="color:var(--emerald);">{{ completed_tokens }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="cyber-card">
+    <h2 class="cyber-card-title">Recent OPD &amp; Lab Tokens</h2>
+    {% if recent_tokens %}
+    <div class="table-wrap">
+      <table class="cyber-table">
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Department</th>
+            <th>Clinical Service</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in recent_tokens %}
+          <tr>
+            <td><strong style="color:var(--cyan);">{{ t.token_number }}</strong></td>
+            <td>{{ t.department.name }}</td>
+            <td>{{ t.service.name }}</td>
+            <td><span class="status-badge badge-{{ t.status }}">{{ t.status }}</span></td>
+            <td>
+              <a href="/token_details/{{ t.id }}" class="btn-neon-outline">View Pass</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p style="color: var(--text-muted);">No OPD tokens booked yet. <a href="/generate_token" style="color: var(--cyan);">Book your first consultation token</a>.</p>
+    {% endif %}
+  </div>
+
+  <div class="cyber-card">
+    <h2 class="cyber-card-title">Active Clinical Departments</h2>
+    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+      {% for dept in departments %}
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem 1rem; border-radius:12px; background:rgba(15,23,42,0.55); border:1px solid rgba(0,229,195,0.18);">
+        <div>
+          <div style="font-weight:600;">{{ dept.name }}</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">{{ dept.location|default:"Main Hospital Wing" }}</div>
+        </div>
+        <a href="/generate_token" class="btn-neon-outline">Book OPD</a>
+      </div>
+      {% empty %}
+      <p style="color: var(--text-muted);">No active departments available right now.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
