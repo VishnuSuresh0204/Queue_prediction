@@ -1,0 +1,43 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Update Counter — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Update Counter</h1>
+    <p class="page-subtitle">Modify {{ counter.counter_name }}.</p>
+  </div>
+  <a href="/view_counters" class="btn-neon-outline">Back to Counters</a>
+</div>
+
+<div class="cyber-card" style="max-width: 600px;">
+  <form method="post" action="/update_counter/{{ counter.id }}">
+    {% csrf_token %}
+    <div class="form-group">
+      <label class="form-label">Department *</label>
+      <select name="department" class="cyber-select" required>
+        {% for d in departments %}
+        <option value="{{ d.id }}" {% if d.id == counter.department_id %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Counter Number *</label>
+      <input type="text" name="counter_number" value="{{ counter.counter_number }}" class="cyber-input" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Counter Name *</label>
+      <input type="text" name="counter_name" value="{{ counter.counter_name }}" class="cyber-input" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select name="status" class="cyber-select">
+        <option value="active" {% if counter.status == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if counter.status == 'inactive' %}selected{% endif %}>Inactive</option>
+        <option value="maintenance" {% if counter.status == 'maintenance' %}selected{% endif %}>Maintenance</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-neon">Save Changes</button>
+  </form>
+</div>
+{% endblock %}
