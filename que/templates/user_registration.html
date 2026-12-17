@@ -1,0 +1,69 @@
+{% extends 'base_public.html' %}
+{% block title %}New Patient Registration — MediQueue Hospital{% endblock %}
+
+{% block content %}
+<div style="max-width: 720px; margin: 1rem auto;">
+  <div class="cyber-card">
+    <h1 class="page-title" style="font-size: 1.5rem; margin-bottom: 0.35rem;">New Patient Registration</h1>
+    <p class="page-subtitle" style="margin-bottom: 1.5rem;">Create your hospital patient profile to book OPD consultations and diagnostic tokens.</p>
+
+    <form method="post" action="/user_registration" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Patient Full Name *</label>
+          <input type="text" name="name" class="cyber-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Username *</label>
+          <input type="text" name="username" class="cyber-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address *</label>
+          <input type="email" name="email" class="cyber-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Mobile / Contact Number *</label>
+          <input type="text" name="phone" class="cyber-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Age (Years)</label>
+          <input type="number" name="age" min="0" class="cyber-input">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select name="gender" class="cyber-select">
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" name="password" class="cyber-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password *</label>
+          <input type="password" name="confirm_password" class="cyber-input" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Residential Address</label>
+        <textarea name="address" rows="2" class="cyber-textarea"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Patient Photo (Optional)</label>
+        <input type="file" name="profile_image" accept="image/*" class="cyber-input">
+      </div>
+
+      <div class="actions-row" style="justify-content: flex-end;">
+        <a href="/login" class="btn-neon-outline">Back to Sign In</a>
+        <button type="submit" class="btn-neon">Register Patient</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
