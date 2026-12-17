@@ -1,0 +1,41 @@
+{% extends 'USER/base_user.html' %}
+{% block title %}Notifications — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Notifications</h1>
+    <p class="page-subtitle">Real-time alerts for token calls and queue thresholds.</p>
+  </div>
+  <div class="actions-row">
+    <a href="/notification_settings" class="btn-neon-outline">Settings</a>
+    <form method="post" action="/mark_all_notifications_read" class="inline-form">
+      {% csrf_token %}
+      <button type="submit" class="btn-neon">Mark All Read</button>
+    </form>
+  </div>
+</div>
+
+<div style="display:flex; flex-direction:column; gap:0.85rem;">
+  {% for n in notifications %}
+  <div class="cyber-card" style="display:flex; justify-content:space-between; align-items:center; gap:1rem; {% if not n.is_read %}border-color: rgba(0,240,255,0.55);{% endif %}">
+    <div>
+      <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:0.25rem;">
+        <strong>{{ n.title }}</strong>
+        {% if not n.is_read %}<span class="status-badge badge-serving">New</span>{% endif %}
+      </div>
+      <p style="margin:0; color:var(--text-muted); font-size:0.9rem;">{{ n.message }}</p>
+      <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.35rem;">{{ n.sent_at }}</div>
+    </div>
+    {% if not n.is_read %}
+    <form method="post" action="/mark_notification_read/{{ n.id }}">
+      {% csrf_token %}
+      <button type="submit" class="btn-neon-outline">Mark Read</button>
+    </form>
+    {% endif %}
+  </div>
+  {% empty %}
+  <div class="cyber-card"><p style="color:var(--text-muted); margin:0;">No notifications yet.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}
