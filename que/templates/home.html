@@ -1,0 +1,58 @@
+{% extends 'base_public.html' %}
+{% load static %}
+{% block title %}MediQueue Smart Hospital — OPD &amp; Diagnostic Queue{% endblock %}
+
+{% block content %}
+<section class="cyber-card hero-split" style="padding: 2.5rem 2rem; margin-bottom: 1.75rem;">
+  <div>
+    <span class="entity-pill" style="display:inline-block; margin-bottom:1rem;">SMART HOSPITAL OPD &amp; DIAGNOSTIC QUEUE</span>
+    <h1 class="page-title" style="font-size: 2.2rem; margin-bottom: 0.85rem;">Faster Patient Care. Zero Waiting-Room Chaos.</h1>
+    <p style="color: var(--text-muted); line-height: 1.65; margin-bottom: 1.5rem;">
+      Book your outpatient (OPD), laboratory, or diagnostic token online, track live consultation room queues, and receive AI-predicted waiting times before you even step into the hospital lobby.
+    </p>
+    <div class="actions-row" style="gap: 1rem;">
+      <a href="/login" class="btn-neon">Patient &amp; Staff Sign In</a>
+      <a href="/user_registration" class="btn-neon-outline">New Patient Registration</a>
+    </div>
+  </div>
+  <div>
+    <img src="{% static 'images/hospital_hero.png' %}" alt="MediQueue Smart Hospital" style="width:100%; border-radius:16px; border:1px solid rgba(0,229,195,0.35); box-shadow:0 12px 32px rgba(0,0,0,0.45);">
+  </div>
+</section>
+
+<div class="grid-3" style="margin-bottom: 1.75rem;">
+  <div class="cyber-card">
+    <img src="{% static 'images/opd_consultation.png' %}" alt="Outpatient Consultation" class="card-img-banner">
+    <h3 class="cyber-card-title">1. Instant OPD Token</h3>
+    <p style="color: var(--text-muted); margin: 0; line-height: 1.6;">Choose your clinical department (General Medicine, Cardiology, Orthopedics, ENT) and receive an instant digital token and consultation counter.</p>
+  </div>
+  <div class="cyber-card">
+    <img src="{% static 'images/diagnostics_lab.png' %}" alt="Diagnostics and Lab" class="card-img-banner">
+    <h3 class="cyber-card-title">2. AI Consultation Wait Forecast</h3>
+    <p style="color: var(--text-muted); margin: 0; line-height: 1.6;">Know your estimated waiting minutes in advance based on active doctors/counters, average consultation duration, and live patient queue depth.</p>
+  </div>
+  <div class="cyber-card">
+    <img src="{% static 'images/pharmacy_counter.png' %}" alt="Pharmacy and Call Alerts" class="card-img-banner">
+    <h3 class="cyber-card-title">3. Smart Call Alerts</h3>
+    <p style="color: var(--text-muted); margin: 0; line-height: 1.6;">Get automated hospital alerts when 15, 10, 4, and 2 patients are ahead of you, plus an instant notification when your consultation room calls your token.</p>
+  </div>
+</div>
+
+<div class="cyber-card">
+  <h2 class="cyber-card-title">Clinical Departments Supported</h2>
+  <div class="grid-3" style="gap: 0.85rem;">
+    <div style="padding:0.85rem; border-radius:12px; background:rgba(15,23,42,0.5); border:1px solid rgba(0,229,195,0.16);">
+      <strong style="color:var(--cyan);">Outpatient (OPD)</strong>
+      <p style="margin:0.3rem 0 0; font-size:0.84rem; color:var(--text-muted);">General Medicine, Pediatrics, Cardiology, ENT &amp; Specialty Clinics.</p>
+    </div>
+    <div style="padding:0.85rem; border-radius:12px; background:rgba(15,23,42,0.5); border:1px solid rgba(0,229,195,0.16);">
+      <strong style="color:var(--cyan);">Diagnostics &amp; Lab</strong>
+      <p style="margin:0.3rem 0 0; font-size:0.84rem; color:var(--text-muted);">Blood Pathology, Radiology, X-Ray, Ultrasound &amp; ECG Counters.</p>
+    </div>
+    <div style="padding:0.85rem; border-radius:12px; background:rgba(15,23,42,0.5); border:1px solid rgba(0,229,195,0.16);">
+      <strong style="color:var(--cyan);">Pharmacy &amp; Billing</strong>
+      <p style="margin:0.3rem 0 0; font-size:0.84rem; color:var(--text-muted);">Streamlined counter dispatch and real-time crowd balancing.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
