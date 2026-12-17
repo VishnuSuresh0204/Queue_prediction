@@ -1,0 +1,69 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Admin Analytics — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Analytics Overview</h1>
+    <p class="page-subtitle">Hospital throughput, wait times, and department performance.</p>
+  </div>
+  <div class="actions-row">
+    <a href="/daily_analytics" class="btn-neon-outline">Daily</a>
+    <a href="/weekly_analytics" class="btn-neon-outline">Weekly</a>
+    <a href="/monthly_analytics" class="btn-neon-outline">Monthly</a>
+  </div>
+</div>
+
+<div class="grid-stats">
+  <div class="stat-card"><div class="stat-label">Total Patients</div><div class="stat-value">{{ total_patients }}</div></div>
+  <div class="stat-card"><div class="stat-label">Today's Tokens</div><div class="stat-value">{{ today_tokens }}</div></div>
+  <div class="stat-card"><div class="stat-label">Completed Today</div><div class="stat-value" style="color:var(--emerald);">{{ total_completed }}</div></div>
+  <div class="stat-card"><div class="stat-label">Cancelled Today</div><div class="stat-value" style="color:var(--rose);">{{ total_cancelled }}</div></div>
+  <div class="stat-card"><div class="stat-label">Avg Wait Today</div><div class="stat-value" style="color:var(--cyan);">{{ average_waiting }}m</div></div>
+</div>
+
+<div class="grid-2">
+  <div class="cyber-card">
+    <h2 class="cyber-card-title">Department Breakdown</h2>
+    {% if highest_volume_department %}
+    <p style="font-size:0.86rem; color:var(--cyan); margin-top:0;">Highest Volume: <strong>{{ highest_volume_department.name }}</strong></p>
+    {% endif %}
+    <div class="table-wrap">
+      <table class="cyber-table">
+        <thead><tr><th>Department</th><th>Today</th><th>Waiting</th><th>Completed</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for d in departments %}
+          <tr>
+            <td><a href="/department_analytics/{{ d.id }}" style="color:#fff;">{{ d.name }}</a></td>
+            <td>{{ d.today_tokens }}</td>
+            <td>{{ d.waiting_tokens }}</td>
+            <td>{{ d.completed_tokens }}</td>
+            <td>{{ d.total_tokens }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="cyber-card">
+    <h2 class="cyber-card-title">Most Visited Patients</h2>
+    <div class="table-wrap">
+      <table class="cyber-table">
+        <thead><tr><th>Patient</th><th>Phone</th><th>Completed Visits</th></tr></thead>
+        <tbody>
+          {% for p in most_visited_patients %}
+          <tr>
+            <td><a href="/patient_details/{{ p.id }}" style="color:var(--cyan);">{{ p.name }}</a></td>
+            <td>{{ p.phone }}</td>
+            <td>{{ p.visit_count }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" style="color:var(--text-muted);">No data yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
