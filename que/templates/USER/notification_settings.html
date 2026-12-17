@@ -1,0 +1,23 @@
+{% extends 'USER/base_user.html' %}
+{% block title %}Notification Settings — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Notification Preferences</h1>
+    <p class="page-subtitle">Control automated queue and counter call alerts.</p>
+  </div>
+  <a href="/user_notifications" class="btn-neon-outline">Back to Notifications</a>
+</div>
+
+<div class="cyber-card" style="max-width: 540px;">
+  <form method="post" action="/notification_settings">
+    {% csrf_token %}
+    <label style="display:flex; align-items:center; gap:0.75rem; cursor:pointer; margin-bottom:1.5rem;">
+      <input type="checkbox" name="notification_enabled" {% if user.notification_enabled %}checked{% endif %} style="width:18px; height:18px; accent-color:var(--cyan);">
+      <span>Enable real-time queue approach &amp; counter call notifications</span>
+    </label>
+    <button type="submit" class="btn-neon">Save Preferences</button>
+  </form>
+</div>
+{% endblock %}
