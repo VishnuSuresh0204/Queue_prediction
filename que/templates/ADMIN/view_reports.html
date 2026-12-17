@@ -1,0 +1,54 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}All Reports — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Generated Reports</h1>
+    <p class="page-subtitle">View, export CSV, or manage saved hospital reports.</p>
+  </div>
+  <a href="/generate_report" class="btn-neon">+ Generate Report</a>
+</div>
+
+<div class="cyber-card">
+  <div class="table-wrap">
+    <table class="cyber-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Type</th>
+          <th>Department</th>
+          <th>Range</th>
+          <th>Total</th>
+          <th>Avg Wait</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reports %}
+        <tr>
+          <td><strong>{{ r.title }}</strong></td>
+          <td><span class="status-badge badge-info">{{ r.report_type }}</span></td>
+          <td>{{ r.department.name|default:"All" }}</td>
+          <td>{{ r.start_date }} &rarr; {{ r.end_date }}</td>
+          <td>{{ r.total_tokens }}</td>
+          <td>{{ r.average_waiting_time }} min</td>
+          <td>
+            <div class="actions-row">
+              <a href="/view_report/{{ r.id }}" class="btn-neon-outline">View</a>
+              <a href="/download_report/{{ r.id }}" class="btn-emerald">CSV</a>
+              <form method="post" action="/delete_report/{{ r.id }}" class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="btn-danger-neon" onclick="return confirm('Delete this report?')">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No reports generated yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
