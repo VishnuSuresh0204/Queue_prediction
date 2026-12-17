@@ -255,3 +255,235 @@ class PatientDocument(models.Model):
     def __str__(self):
         return self.document_title
 
+# ==========================================
+# QUEUE HISTORY
+# ==========================================
+
+class QueueHistory(models.Model):
+
+    ACTION_CHOICES = [
+        ('generated', 'Token Generated'),
+        ('called', 'Token Called'),
+        ('serving', 'Serving'),
+        ('completed', 'Completed'),
+        ('cancelled', 'Cancelled'),
+        ('skipped', 'Skipped'),
+        ('reassigned', 'Counter Reassigned'),
+    ]
+
+    token = models.ForeignKey(
+        Token,
+        on_delete=models.CASCADE,
+        related_name='queue_history'
+    )
+
+    action = models.CharField(
+        max_length=30,
+        choices=ACTION_CHOICES
+    )
+
+    previous_position = models.IntegerField(
+        null=True,
+        blank=True
+    )
+
+    current_position = models.IntegerField(
+        null=True,
+        blank=True
+    )
+
+    counter = models.ForeignKey(
+        Counter,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='queue_history'
+    )
+
+    remarks = models.TextField(blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.token.token_number} - {self.action}"
+
+
+# ==========================================
+# NOTIFICATION
+# ==========================================
+
+class Notification(models.Model):
+
+    NOTIFICATION_TYPE_CHOICES = [
+        ('15_ahead', '15 Tokens Ahead'),
+        ('10_ahead', '10 Tokens Ahead'),
+        ('4_ahead', '4 Tokens Ahead'),
+        ('2_ahead', '2 Tokens Ahead'),
+        ('token_called', 'Token Called'),
+        ('cancelled', 'Token Cancelled'),
+        ('counter_change', 'Counter Changed'),
+        ('general', 'General Notification'),
+    ]
+
+    user = models.ForeignKey(
+        UserRegistration,
+        on_delete=models.CASCADE,
+        related_name='notifications'
+    )
+
+    token = models.ForeignKey(
+        Token,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='notifications'
+    )
+
+    notification_type = models.CharField(
+        max_length=30,
+        choices=NOTIFICATION_TYPE_CHOICES
+    )
+
+    title = models.CharField(max_length=200)
+    message = models.TextField()
+
+    is_read = models.BooleanField(default=False)
+
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
+
+
+# ==========================================
+# WAITING TIME PREDICTION
+# ==========================================
+
+class PredictionHistory(models.Model):
+
+    token = models.ForeignKey(
+        Token,
+        on_delete=models.CASCADE,
+        related_name='predictions'
+    )
+
+    department = models.ForeignKey(
+        Department,
+        on_delete=models.CASCADE,
+        related_name='predictions'
+    )
+
+    queue_position = models.IntegerField(default=0)
+
+    patients_ahead = models.IntegerField(default=0)
+
+    active_counters = models.IntegerField(default=0)
+
+    average_service_duration = models.FloatField(default=0)
+
+    predicted_waiting_time = models.FloatField()
+
+    actual_waiting_time = models.FloatField(
+        null=True,
+        blank=True
+    )
+
+    prediction_date = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.token.token_number} - {self.predicted_waiting_time} minutes"
+
+
+# ==========================================
+# CROWD LEVEL HISTORY
+# ==========================================
+
+class CrowdHistory(models.Model):
+
+    CROWD_LEVEL_CHOICES = [
+        ('low', 'Low'),
+        ('medium', 'Medium'),
+        ('high', 'High'),
+    ]
+
+    department = models.ForeignKey(
+        Department,
+        on_delete=models.CASCADE,
+        related_name='crowd_history'
+    )
+
+    total_waiting = models.IntegerField(default=0)
+
+    active_counters = models.IntegerField(default=0)
+
+    crowd_level = models.CharField(
+        max_length=20,
+        choices=CROWD_LEVEL_CHOICES
+    )
+
+    predicted_crowd_level = models.CharField(
+        max_length=20,
+        choices=CROWD_LEVEL_CHOICES,
+        blank=True
+    )
+
+    recorded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.department.name} - {self.crowd_level}"
+
+
+# ==========================================
+# REPORT
+# ==========================================
+
+class Report(models.Model):
+
+    REPORT_TYPE_CHOICES = [
+        ('daily', 'Daily Report'),
+        ('weekly', 'Weekly Report'),
+        ('monthly', 'Monthly Report'),
+        ('department', 'Department Report'),
+        ('counter', 'Counter Report'),
+        ('patient', 'Patient Report'),
+        ('queue', 'Queue Report'),
+        ('prediction', 'Prediction Report'),
+        ('crowd', 'Crowd Report'),
+    ]
+
+    department = models.ForeignKey(
+        Department,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='reports'
+    )
+
+    report_type = models.CharField(
+        max_length=30,
+        choices=REPORT_TYPE_CHOICES
+    )
+
+    title = models.CharField(max_length=200)
+
+    start_date = models.DateField()
+    end_date = models.DateField()
+
+    total_tokens = models.IntegerField(default=0)
+
+    completed_tokens = models.IntegerField(default=0)
+
+    cancelled_tokens = models.IntegerField(default=0)
+
+    average_waiting_time = models.FloatField(default=0)
+
+    report_file = models.FileField(
+        upload_to='hospital_reports/',
+        blank=True,
+        null=True
+    )
+
+    generated_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
