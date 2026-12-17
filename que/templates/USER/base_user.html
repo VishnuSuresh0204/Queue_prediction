@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Patient Care Portal — MediQueue Hospital{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/futuristic.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="page-shell">
+    <header class="top-navbar">
+      <div class="nav-inner">
+        <a href="/user_home" class="brand-logo">
+          <span class="brand-orb">+</span>
+          <span>MEDIQUEUE</span>
+          <span class="brand-tag">Patient Care</span>
+        </a>
+
+        <ul class="nav-links">
+          <li class="nav-link-item"><a href="/user_home" class="nav-link">Patient Home</a></li>
+          <li class="nav-link-item"><a href="/user_view_departments" class="nav-link">Clinical Departments</a></li>
+          <li class="nav-link-item"><a href="/generate_token" class="nav-link">Book OPD Token</a></li>
+          <li class="nav-link-item"><a href="/user_view_tokens" class="nav-link">My Tokens</a></li>
+          <li class="nav-link-item"><a href="/user_booking_history" class="nav-link">Visit History</a></li>
+          <li class="nav-link-item"><a href="/user_notifications" class="nav-link">Hospital Alerts</a></li>
+          <li class="nav-link-item"><a href="/user_profile" class="nav-link">My Profile</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <span class="entity-pill">Patient: {{ request.session.username|default:"Guest" }}</span>
+          <a href="/logout" class="btn-danger-neon">Sign Out</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      {% if messages %}
+      <div class="alerts-stack">
+        {% for message in messages %}
+          <div class="alert-box alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="cyber-footer">
+      MediQueue Patient Care Portal &bull; Live OPD Queue &amp; Consultation Tracking
+    </footer>
+  </div>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
