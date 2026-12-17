@@ -1,0 +1,50 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Patients — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Registered Patients</h1>
+    <p class="page-subtitle">Search patient profiles and visit histories.</p>
+  </div>
+</div>
+
+<div class="cyber-card" style="margin-bottom:1.25rem;">
+  <form method="get" action="/view_patients" class="actions-row">
+    <input type="text" name="search" value="{{ search|default:'' }}" class="cyber-input" style="max-width:360px;" placeholder="Search by name, email, or phone...">
+    <button type="submit" class="btn-neon">Search</button>
+    <a href="/view_patients" class="btn-neon-outline">Clear</a>
+  </form>
+</div>
+
+<div class="cyber-card">
+  <div class="table-wrap">
+    <table class="cyber-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Total Visits</th>
+          <th>Joined</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in patients %}
+        <tr>
+          <td><strong>{{ p.name }}</strong></td>
+          <td>{{ p.email }}</td>
+          <td>{{ p.phone }}</td>
+          <td>{{ p.total_visits }}</td>
+          <td>{{ p.created_at|date:"Y-m-d" }}</td>
+          <td><a href="/patient_details/{{ p.id }}" class="btn-neon-outline">View Details</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No patients found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
