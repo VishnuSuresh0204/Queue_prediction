@@ -17,15 +17,15 @@
   <div class="cyber-card" style="text-align:center;">
     <div class="stat-label">OPD Token Number</div>
     <div class="token-display" style="margin:0.6rem 0;">{{ token.token_number }}</div>
-    <span class="status-badge badge-{{ token.status }}">{{ token.status }}</span>
+    <span id="td-status" class="status-badge badge-{{ token.status }}">{{ token.status }}</span>
     <div style="margin-top:1.25rem; display:grid; grid-template-columns:1fr 1fr; gap:0.8rem; text-align:left;">
       <div class="stat-card">
         <div class="stat-label">Patients Ahead</div>
-        <div class="stat-value" style="font-size:1.5rem;">{{ patients_ahead }}</div>
+        <div id="td-ahead" class="stat-value" style="font-size:1.5rem;">{{ patients_ahead }}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Est. Wait Time</div>
-        <div class="stat-value" style="font-size:1.5rem;">{{ predicted_waiting_time|default:"0" }}m</div>
+        <div id="td-wait" class="stat-value" style="font-size:1.5rem;">{{ predicted_waiting_time|default:"0" }}m</div>
       </div>
     </div>
   </div>
@@ -40,7 +40,7 @@
         <tr><th>Queue Position</th><td>#{{ token.queue_position }}</td></tr>
         <tr><th>Visit Date</th><td>{{ token.booking_date }}</td></tr>
         <tr><th>Booked Time</th><td>{{ token.booking_time }}</td></tr>
-        <tr><th>Now Serving in Dept</th><td>{% if current_serving %}<strong style="color:var(--cyan);">{{ current_serving.token_number }}</strong>{% else %}None{% endif %}</td></tr>
+        <tr><th>Now Serving in Dept</th><td id="td-serving">{% if current_serving %}<strong style="color:var(--cyan);">{{ current_serving.token_number }}</strong>{% else %}None{% endif %}</td></tr>
       </tbody>
     </table>
 
@@ -53,4 +53,23 @@
     {% endif %}
   </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+setInterval(function() {
+  fetch('/api/user_queue_status/{{ token.id }}')
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d) return;
+      document.getElementById('td-ahead').textContent = d.patients_ahead;
+      document.getElementById('td-wait').textContent = d.predicted_waiting_time + 'm';
+      document.getElementById('td-serving').innerHTML = d.current_serving ? '<strong style="color:var(--cyan);">' + d.current_serving + '</strong>' : 'None';
+      const b = document.getElementById('td-status');
+      b.textContent = d.status;
+      b.className = 'status-badge badge-' + d.status;
+    })
+    .catch(() => {});
+}, 5000);
+</script>
 {% endblock %}
