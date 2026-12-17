@@ -1,0 +1,66 @@
+{% extends 'USER/base_user.html' %}
+{% block title %}My Profile — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Patient Profile</h1>
+    <p class="page-subtitle">Manage your personal and contact information.</p>
+  </div>
+  <a href="/notification_settings" class="btn-neon-outline">Notification Settings</a>
+</div>
+
+<div class="cyber-card" style="max-width: 780px;">
+  <form method="post" action="/user_profile" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if user.profile_image %}
+    <div style="margin-bottom: 1.25rem; display:flex; align-items:center; gap:1rem;">
+      <img src="{{ user.profile_image.url }}" alt="{{ user.name }}" style="width:72px; height:72px; border-radius:50%; object-fit:cover; border:2px solid var(--cyan);">
+      <div>
+        <div style="font-weight:600;">{{ user.name }}</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">{{ user.email }}</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="name" value="{{ user.name }}" class="cyber-input" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" value="{{ user.email }}" class="cyber-input" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone</label>
+        <input type="text" name="phone" value="{{ user.phone }}" class="cyber-input" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Age</label>
+        <input type="number" name="age" value="{{ user.age|default_if_none:'' }}" class="cyber-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gender</label>
+        <select name="gender" class="cyber-select">
+          <option value="" {% if not user.gender %}selected{% endif %}>Select Gender</option>
+          <option value="Male" {% if user.gender == 'Male' %}selected{% endif %}>Male</option>
+          <option value="Female" {% if user.gender == 'Female' %}selected{% endif %}>Female</option>
+          <option value="Other" {% if user.gender == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Update Profile Image</label>
+        <input type="file" name="profile_image" accept="image/*" class="cyber-input">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Address</label>
+      <textarea name="address" rows="3" class="cyber-textarea">{{ user.address }}</textarea>
+    </div>
+
+    <button type="submit" class="btn-neon">Save Profile</button>
+  </form>
+</div>
+{% endblock %}
