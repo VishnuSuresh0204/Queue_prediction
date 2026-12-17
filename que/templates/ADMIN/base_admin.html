@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Hospital Operations — MediQueue Hospital{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/futuristic.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="page-shell">
+    <header class="top-navbar">
+      <div class="nav-inner">
+        <a href="/admin_home" class="brand-logo">
+          <span class="brand-orb">+</span>
+          <span>MEDIQUEUE</span>
+          <span class="brand-tag">Hospital Admin</span>
+        </a>
+
+        <ul class="nav-links">
+          <li class="nav-link-item"><a href="/admin_home" class="nav-link">Operations Desk</a></li>
+
+          <li class="nav-link-item nav-dropdown">
+            <button type="button" class="nav-link">Clinical Ops &#9662;</button>
+            <div class="nav-dropdown-menu">
+              <a href="/view_departments">Clinical Departments</a>
+              <a href="/view_services">Medical Services</a>
+              <a href="/view_counters">Consultation Counters</a>
+              <a href="/view_tokens_admin">Patient OPD Tokens</a>
+              <a href="/view_patients">Registered Patients</a>
+              <a href="/view_queue_history">Queue Audit Trail</a>
+            </div>
+          </li>
+
+          <li class="nav-link-item nav-dropdown">
+            <button type="button" class="nav-link">Hospital Analytics &#9662;</button>
+            <div class="nav-dropdown-menu">
+              <a href="/admin_analytics">OPD Overview</a>
+              <a href="/daily_analytics">Daily Throughput</a>
+              <a href="/weekly_analytics">Weekly Trends</a>
+              <a href="/monthly_analytics">Monthly Summary</a>
+              <a href="/crowd_monitoring">Ward &amp; OPD Crowd Monitor</a>
+              <a href="/crowd_history">Crowd History</a>
+              <a href="/prediction_history">Wait-Time ML Predictions</a>
+            </div>
+          </li>
+
+          <li class="nav-link-item nav-dropdown">
+            <button type="button" class="nav-link">Hospital Reports &#9662;</button>
+            <div class="nav-dropdown-menu">
+              <a href="/generate_report">Generate Clinical Report</a>
+              <a href="/view_reports">Saved Reports &amp; CSV</a>
+            </div>
+          </li>
+        </ul>
+
+        <div class="nav-actions">
+          <span class="entity-pill">Admin: {{ request.session.username|default:"Staff" }}</span>
+          <a href="/logout" class="btn-danger-neon">Sign Out</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      {% if messages %}
+      <div class="alerts-stack">
+        {% for message in messages %}
+          <div class="alert-box alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="cyber-footer">
+      MediQueue Hospital Operations Center &bull; Real-Time OPD Flow &amp; Counter Orchestration
+    </footer>
+  </div>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>
