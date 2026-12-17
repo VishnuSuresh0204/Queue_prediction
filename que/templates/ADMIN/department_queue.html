@@ -5,15 +5,15 @@
 <div class="page-header">
   <div>
     <h1 class="page-title">{{ department.name }} — OPD Queue Control</h1>
-    <p class="page-subtitle">Call next patient to consultation counters and manage active visits.</p>
+    <p class="page-subtitle">Call next patient to consultation counters and manage active visits. &bull; <span style="color:var(--cyan);">Live sync (5s)</span></p>
   </div>
   <a href="/view_departments" class="btn-neon-outline">All Departments</a>
 </div>
 
 <div class="grid-stats">
-  <div class="stat-card"><div class="stat-label">Patients Waiting</div><div class="stat-value" style="color:var(--amber);">{{ waiting_count }}</div></div>
-  <div class="stat-card"><div class="stat-label">In Consultation</div><div class="stat-value" style="color:var(--cyan);">{{ serving_tokens|length }}</div></div>
-  <div class="stat-card"><div class="stat-label">Completed Today</div><div class="stat-value" style="color:var(--emerald);">{{ completed_count }}</div></div>
+  <div class="stat-card"><div class="stat-label">Patients Waiting</div><div id="aq-waiting" class="stat-value" style="color:var(--amber);">{{ waiting_count }}</div></div>
+  <div class="stat-card"><div class="stat-label">In Consultation</div><div id="aq-serving" class="stat-value" style="color:var(--cyan);">{{ serving_tokens|length }}</div></div>
+  <div class="stat-card"><div class="stat-label">Completed Today</div><div id="aq-completed" class="stat-value" style="color:var(--emerald);">{{ completed_count }}</div></div>
 </div>
 
 <div class="cyber-card" style="margin-bottom:1.25rem;">
@@ -107,4 +107,20 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+setInterval(function() {
+  fetch('/api/admin_department_queue/{{ department.id }}')
+    .then(r => r.ok ? r.json() : null)
+    .then(d => {
+      if (!d) return;
+      document.getElementById('aq-waiting').textContent = d.waiting_count;
+      document.getElementById('aq-serving').textContent = d.serving_count;
+      document.getElementById('aq-completed').textContent = d.completed_count;
+    })
+    .catch(() => {});
+}, 5000);
+</script>
 {% endblock %}
