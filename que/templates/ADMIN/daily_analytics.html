@@ -1,0 +1,42 @@
+{% extends 'ADMIN/base_admin.html' %}
+{% block title %}Daily Analytics — MediQueue AI{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Daily Analytics</h1>
+    <p class="page-subtitle">Queue summary for {{ report_date }}.</p>
+  </div>
+  <form method="get" action="/daily_analytics" class="actions-row">
+    <input type="date" name="date" value="{{ report_date|date:'Y-m-d' }}" class="cyber-input" style="width:auto;">
+    <button type="submit" class="btn-neon">Load Date</button>
+  </form>
+</div>
+
+<div class="grid-stats">
+  <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value">{{ total_tokens }}</div></div>
+  <div class="stat-card"><div class="stat-label">Waiting</div><div class="stat-value" style="color:var(--amber);">{{ waiting }}</div></div>
+  <div class="stat-card"><div class="stat-label">Serving</div><div class="stat-value" style="color:var(--cyan);">{{ serving }}</div></div>
+  <div class="stat-card"><div class="stat-label">Completed</div><div class="stat-value" style="color:var(--emerald);">{{ completed }}</div></div>
+  <div class="stat-card"><div class="stat-label">Cancelled</div><div class="stat-value" style="color:var(--rose);">{{ cancelled }}</div></div>
+</div>
+
+<div class="cyber-card">
+  <h2 class="cyber-card-title">Department Breakdown</h2>
+  <div class="table-wrap">
+    <table class="cyber-table">
+      <thead><tr><th>Department</th><th>Total</th><th>Completed</th><th>Cancelled</th></tr></thead>
+      <tbody>
+        {% for d in departments %}
+        <tr>
+          <td>{{ d.name }}</td>
+          <td>{{ d.total_tokens }}</td>
+          <td>{{ d.completed }}</td>
+          <td>{{ d.cancelled }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
